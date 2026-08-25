@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta
+    name="description"
+    content="Dashboard Penjadwalan Hemodialisis - Praktikum Pertemuan 7"
+  />
+
+  <title>HD Care Dashboard</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* =====================================================
+       TAMBAHAN DESAIN
+       Tidak menghapus fungsi dari CSS utama
+       ===================================================== */
+
+    body {
+      background: #f4f7fb;
+      color: #1e293b;
+    }
+
+    /* ================= HEADER ================= */
+
+    .topbar {
+      background: linear-gradient(135deg, #172554 0%, #1d4ed8 100%);
+      padding: 28px 6%;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      right: 8%;
+      top: -100px;
+    }
+
+    .topbar h1 {
+      font-size: 29px;
+      letter-spacing: -0.5px;
+    }
+
+    .topbar .subtitle {
+      color: #dbeafe;
+    }
+
+    .header-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .header-tags span {
+      padding: 6px 11px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #e0f2fe;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+    }
+
+    .date-box {
+      position: relative;
+      z-index: 2;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    /* ================= CONTAINER ================= */
+
+    .container {
+      padding-top: 5px;
+    }
+
+    /* ================= NOTICE ================= */
+
+    .notice {
+      background: linear-gradient(90deg, #ecfeff, #eff6ff);
+      border-left: 5px solid #0891b2;
+      color: #164e63;
+      box-shadow: 0 4px 15px rgba(15,23,42,0.04);
+    }
+
+    .notice strong {
+      color: #0369a1;
+    }
+
+    /* ================= STAT CARD ================= */
+
+    .summary-grid {
+      gap: 16px;
+    }
+
+    .stat-card {
+      position: relative;
+      border: 1px solid #e2e8f0;
+      border-radius: 17px;
+      background: #ffffff;
+      box-shadow: 0 5px 18px rgba(15,23,42,0.06);
+      padding: 19px;
+      transition: all 0.25s ease;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 25px rgba(15,23,42,0.11);
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 100%;
+      left: 0;
+      top: 0;
+      background: #2563eb;
+    }
+
+    .stat-card:nth-child(2)::before {
+      background: #16a34a;
+    }
+
+    .stat-card:nth-child(3)::before {
+      background: #0891b2;
+    }
+
+    .stat-card:nth-child(4)::before {
+      background: #eab308;
+    }
+
+    .stat-card:nth-child(5)::before {
+      background: #ea580c;
+    }
+
+    .stat-card:nth-child(6)::before {
+      background: #dc2626;
+    }
+
+    .stat-icon {
+      width: 39px;
+      height: 39px;
+      border-radius: 11px;
+      background: #eff6ff;
+      color: #2563eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 11px;
+    }
+
+    .stat-card:nth-child(2) .stat-icon {
+      background: #ecfdf5;
+      color: #16a34a;
+    }
+
+    .stat-card:nth-child(3) .stat-icon {
+      background: #ecfeff;
+      color: #0891b2;
+    }
+
+    .stat-card:nth-child(4) .stat-icon {
+      background: #fefce8;
+      color: #ca8a04;
+    }
+
+    .stat-card:nth-child(5) .stat-icon {
+      background: #fff7ed;
+      color: #ea580c;
+    }
+
+    .stat-card:nth-child(6) .stat-icon {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .stat-card span {
+      color: #64748b;
+    }
+
+    .stat-card strong {
+      color: #0f172a;
+      font-size: 30px;
+    }
+
+    /* ================= SECTION ================= */
+
+    .section-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      background: #ffffff;
+      box-shadow: 0 5px 20px rgba(15,23,42,0.05);
+    }
+
+    .section-heading h2 {
+      color: #172554;
+      letter-spacing: -0.3px;
+    }
+
+    /* ================= BUTTON ================= */
+
+    .btn.secondary {
+      background: #172554;
+      border-radius: 10px;
+      transition: 0.2s ease;
+    }
+
+    .btn.secondary:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+    }
+
+    /* ================= WARNING ================= */
+
+    .warning-grid > div {
+      border-radius: 13px;
+      transition: 0.2s ease;
+    }
+
+    .warning-grid > div:hover {
+      transform: translateY(-2px);
+    }
+
+    /* ================= FILTER ================= */
+
+    .filters {
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .filters select,
+    .filters input {
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+    }
+
+    .filters select:focus,
+    .filters input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+
+    /* ================= TABLE ================= */
+
+    .table-wrap {
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    table {
+      background: white;
+    }
+
+    thead {
+      background: #172554 !important;
+    }
+
+    th {
+      padding: 15px;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 14px 15px;
+    }
+
+    tbody tr {
+      transition: 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: #eff6ff;
+    }
+
+    /* ================= MACHINE ================= */
+
+    .machine-grid {
+      gap: 12px;
+    }
+
+    .machine-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      transition: 0.2s ease;
+    }
+
+    .machine-card:hover {
+      transform: translateY(-3px);
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    /* ================= SESSION ================= */
+
+    .session-indicator {
+      gap: 20px;
+    }
+
+    .indicator-row {
+      padding: 14px;
+      border-radius: 13px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .indicator-row strong {
+      color: #172554;
+    }
+
+    .progress {
+      height: 11px;
+      background: #e2e8f0;
+    }
+
+    .progress-bar {
+      background: linear-gradient(
+        90deg,
+        #14b8a6,
+        #2563eb
+      );
+    }
+
+    /* ================= MINI NOTE ================= */
+
+    .mini-note {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      color: #1e3a8a;
+      border-radius: 12px;
+    }
+
+    /* ================= TASK ================= */
+
+    .task-list {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 18px 20px 18px 38px;
+    }
+
+    .task-list li {
+      padding: 7px 0;
+      color: #475569;
+    }
+
+    .task-list li::marker {
+      color: #2563eb;
+      font-weight: bold;
+    }
+
+    /* ================= FOOTER ================= */
+
+    footer {
+      background: #172554;
+      color: #cbd5e1;
+      padding: 22px;
+    }
+
+    /* ================= RESPONSIVE ================= */
+
+    @media (max-width: 768px) {
+
+      .topbar {
+        padding: 24px 5%;
+      }
+
+      .topbar h1 {
+        font-size: 23px;
+      }
+
+      .header-tags span {
+        font-size: 9px;
+      }
+
+      .filters {
+        padding: 13px;
+      }
+
+      .stat-card strong {
+        font-size: 27px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+
+  <header class="topbar">
+
+    <div>
+
+      <p class="eyebrow">
+        PRAKTIKUM PERTEMUAN 7
+      </p>
+
+      <h1>
+        Dashboard Penjadwalan Hemodialisis
+      </h1>
+
+      <p class="subtitle">
+        Prototype Monitoring Jadwal • Unit Hemodialisis
+      </p>
+
+      <!-- Tambahan identitas dashboard -->
+      <div class="header-tags">
+        <span>HD UNIT</span>
+        <span>DATA SINTETIS</span>
+        <span>MONITORING JADWAL</span>
+      </div>
+
+    </div>
+
+    <div class="date-box">
+
+      <span>
+        Hari/Tanggal
+      </span>
+
+      <strong id="currentDate">
+        -
+      </strong>
+
+    </div>
+
+  </header>
+
+
+  <main class="container">
+
+
+    <!-- =====================================================
+         CATATAN ETIKA
+         ===================================================== -->
+
+    <section
+      class="notice"
+      aria-label="Catatan etika data"
+    >
+
+      <strong>
+        Catatan Etika:
+      </strong>
+
+      Jangan menggunakan nama, NIK, nomor rekam medis,
+      alamat, nomor telepon, atau data pasien nyata.
+      Gunakan hanya kode pasien sintetis seperti
+      P001, P002, dan seterusnya.
+
+    </section>
+
+
+    <!-- =====================================================
+         RINGKASAN
+         ===================================================== -->
+
+    <section
+      class="summary-grid"
+      aria-label="Ringkasan layanan"
+    >
+
+
+      <!-- TOTAL -->
+
+      <article class="stat-card">
+
+        <div class="stat-icon">
+          ≡
+        </div>
+
+        <span>
+          Total Terjadwal
+        </span>
+
+        <strong id="countTotal">
+          0
+        </strong>
+
+      </article>
+
+
+      <!-- SELESAI -->
+
+      <article class="stat-card">
+
+        <div class="stat-icon">
+          ✓
+        </div>
+
+        <span>
+          Selesai
+        </span>
+
+        <strong id="countSelesai">
+          0
+        </strong>
+
+      </article>
+
+
+      <!-- BERLANGSUNG -->
+
+      <article class="stat-card">
+
+        <div class="stat-icon">
+          ●
+        </div>
+
+        <span>
+          Berlangsung
+        </span>
+
+        <strong id="countBerlangsung">
+          0
+        </strong>
+
+      </article>
+
+
+      <!-- MENUNGGU -->
+
+      <article class="stat-card">
+
+        <div class="stat-icon">
+          ◷
+        </div>
+
+        <span>
+          Menunggu
+        </span>
+
+        <strong id="countMenunggu">
+          0
+        </strong>
+
+      </article>
+
+
+      <!-- TERLAMBAT -->
+
+      <article class="stat-card">
+
+        <div class="stat-icon">
+          !
+        </div>
+
+        <span>
+          Terlambat
+        </span>
+
+        <strong id="countTerlambat">
+          0
+        </strong>
+
+      </article>
+
+
+      <!-- BATAL -->
+
+      <article class="stat-card">
+
+        <div class="stat-icon">
+          ×
+        </div>
+
+        <span>
+          Batal
+        </span>
+
+        <strong id="countBatal">
+          0
+        </strong>
+
+      </article>
+
+
+    </section>
+
+
+    <!-- =====================================================
+         PERINGATAN OTOMATIS
+         ===================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-heading">
+
+        <div>
+
+          <p class="eyebrow">
+            SISTEM PERINGATAN
+          </p>
+
+          <h2>
+            Kontrol Risiko Penjadwalan
+          </h2>
+
+        </div>
+
+        <button
+          id="resetBtn"
+          class="btn secondary"
+          type="button"
+        >
+          Reset Filter
+        </button>
+
+      </div>
+
+      <div
+        id="warningArea"
+        class="warning-grid"
+      ></div>
+
+    </section>
+
+
+    <!-- =====================================================
+         JADWAL
+         ===================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-heading">
+
+        <div>
+
+          <p class="eyebrow">
+            MONITORING
+          </p>
+
+          <h2>
+            Jadwal Hemodialisis Hari Ini
+          </h2>
+
+        </div>
+
+        <p class="muted">
+          <span id="visibleCount">
+            0
+          </span>
+          data ditampilkan
+        </p>
+
+      </div>
+
+
+      <!-- FILTER -->
+
+      <div class="filters">
+
+
+        <label>
+
+          Sesi
+
+          <select id="filterSession">
+
+            <option value="Semua">
+              Semua Sesi
+            </option>
+
+            <option value="Pagi">
+              Pagi
+            </option>
+
+            <option value="Siang">
+              Siang
+            </option>
+
+          </select>
+
+        </label>
+
+
+        <label>
+
+          Status
+
+          <select id="filterStatus">
+
+            <option value="Semua">
+              Semua Status
+            </option>
+
+            <option value="Terjadwal">
+              Terjadwal
+            </option>
+
+            <option value="Menunggu">
+              Menunggu
+            </option>
+
+            <option value="Berlangsung">
+              Berlangsung
+            </option>
+
+            <option value="Selesai">
+              Selesai
+            </option>
+
+            <option value="Terlambat">
+              Terlambat
+            </option>
+
+            <option value="Batal">
+              Batal
+            </option>
+
+          </select>
+
+        </label>
+
+
+        <label>
+
+          Mesin
+
+          <select id="filterMachine">
+
+            <option value="Semua">
+              Semua Mesin
+            </option>
+
+          </select>
+
+        </label>
+
+
+        <label class="search-label">
+
+          Cari Kode Pasien
+
+          <input
+            id="searchPatient"
+            type="search"
+            placeholder="Contoh: P001"
+          />
+
+        </label>
+
+
+      </div>
+
+
+      <!-- TABLE -->
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>
+                No.
+              </th>
+
+              <th>
+                Kode Pasien
+              </th>
+
+              <th>
+                Sesi
+              </th>
+
+              <th>
+                Mesin
+              </th>
+
+              <th>
+                Mulai
+              </th>
+
+              <th>
+                Estimasi Selesai
+              </th>
+
+              <th>
+                Status
+              </th>
+
+              <th>
+                Catatan
+              </th>
+
+            </tr>
+
+          </thead>
+
+          <tbody id="scheduleBody">
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         MESIN + PEMANFAATAN SESI
+         ===================================================== -->
+
+    <section class="two-column">
+
+
+      <!-- STATUS MESIN -->
+
+      <article class="section-card">
+
+        <div class="section-heading">
+
+          <div>
+
+            <p class="eyebrow">
+              KAPASITAS
+            </p>
+
+            <h2>
+              Status Mesin HD
+            </h2>
+
+          </div>
+
+        </div>
+
+        <div
+          id="machineGrid"
+          class="machine-grid"
+        ></div>
+
+      </article>
+
+
+      <!-- PEMANFAATAN SESI -->
+
+      <article class="section-card">
+
+        <div class="section-heading">
+
+          <div>
+
+            <p class="eyebrow">
+              ANALISIS
+            </p>
+
+            <h2>
+              Pemanfaatan Sesi
+            </h2>
+
+          </div>
+
+        </div>
+
+
+        <div class="session-indicator">
+
+
+          <!-- PAGI -->
+
+          <div class="indicator-row">
+
+            <div>
+
+              <strong>
+                Sesi Pagi
+              </strong>
+
+              <span id="pagiText">
+                0 pasien
+              </span>
+
+            </div>
+
+            <div class="progress">
+
+              <div
+                id="pagiBar"
+                class="progress-bar"
+              ></div>
+
+            </div>
+
+          </div>
+
+
+          <!-- SIANG -->
+
+          <div class="indicator-row">
+
+            <div>
+
+              <strong>
+                Sesi Siang
+              </strong>
+
+              <span id="siangText">
+                0 pasien
+              </span>
+
+            </div>
+
+            <div class="progress">
+
+              <div
+                id="siangBar"
+                class="progress-bar"
+              ></div>
+
+            </div>
+
+          </div>
+
+
+        </div>
+
+
+        <!-- CATATAN -->
+
+        <div class="mini-note">
+
+          <strong>
+            Diskusi kelompok:
+          </strong>
+
+          Apakah dashboard ini sudah cukup membantu
+          petugas HD mencegah jadwal bentrok,
+          memantau mesin maintenance,
+          dan melihat keterlambatan?
+
+        </div>
+
+
+      </article>
+
+
+    </section>
+
+
+    <!-- =====================================================
+         TUGAS PENGEMBANGAN
+         ===================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-heading">
+
+        <div>
+
+          <p class="eyebrow">
+            PENGEMBANGAN SISTEM
+          </p>
+
+          <h2>
+            Yang Harus Dimodifikasi Kelompok
+          </h2>
+
+        </div>
+
+      </div>
+
+
+      <ol class="task-list">
+
+        <li>
+          Ubah tampilan agar memiliki identitas
+          dan desain kelompok sendiri.
+        </li>
+
+        <li>
+          Gunakan data sintetis minimal 12–20 pasien
+          dan 4–8 mesin HD.
+        </li>
+
+        <li>
+          Pastikan sesi pagi dan sesi siang
+          terlihat jelas.
+        </li>
+
+        <li>
+          Tambahkan minimal satu fitur
+          atau peringatan baru.
+        </li>
+
+        <li>
+          Unggah seluruh folder ke GitHub
+          dan deploy ke Netlify.
+        </li>
+
+        <li>
+          Pastikan link Netlify dapat dibuka
+          dari browser maupun HP.
+        </li>
+
+      </ol>
+
+    </section>
+
+
+  </main>
+
+
+  <!-- =====================================================
+       FOOTER
+       ===================================================== -->
+
+  <footer>
+
+    Prototype Praktikum Transformasi Manajemen
+    Informasi Kesehatan Ginjal
+    • Data Sintetis
+
+  </footer>
+
+
+  <!-- =====================================================
+       JAVASCRIPT
+       ===================================================== -->
+
+  <script src="script.js"></script>
+
+</body>
+</html>
